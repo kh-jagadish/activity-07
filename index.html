@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10112b">
+  <title>IPL Ticket Arena | Live Booking Summary</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #20213c;
+      background: #f5f6fc;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; padding: 48px 20px; }
+    main { width: min(940px, 100%); margin: 0 auto; }
+    .eyebrow { color: #6c3df4; font-size: .78rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+    h1 { margin: 8px 0; color: #10112b; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; }
+    .intro { max-width: 620px; margin: 0 0 28px; color: #73758c; }
+    .booking-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 22px; align-items: start; }
+    .booking-form, .summary-card { padding: 28px; border: 1px solid #e7e8f2; border-radius: 20px; background: #fff; box-shadow: 0 18px 55px #191b3e12; }
+    h2 { margin: 0 0 6px; font-size: 1.2rem; }
+    .card-copy { margin: 0 0 22px; color: #73758c; font-size: .9rem; }
+    .fields { display: grid; gap: 18px; }
+    label { display: block; margin-bottom: 7px; font-size: .86rem; font-weight: 750; }
+    select, input { width: 100%; padding: 12px 13px; border: 1px solid #dfe1ef; border-radius: 10px; background: #fff; color: #20213c; font: inherit; }
+    select:focus, input:focus { outline: 3px solid #6c3df42b; border-color: #6c3df4; }
+    .hint { margin: 6px 0 0; color: #73758c; font-size: .76rem; }
+    .summary-card { color: #fff; background: radial-gradient(circle at 100% 0, #7547ff 0, transparent 40%), linear-gradient(145deg, #151633, #24245a); }
+    .summary-card .card-copy, .label { color: #bfc0e1; }
+    .selected-match { margin: 20px 0 14px; padding: 15px; border: 1px solid #ffffff2b; border-radius: 13px; background: #ffffff0b; }
+    .label { display: block; font-size: .72rem; letter-spacing: 1px; text-transform: uppercase; }
+    .selected-match strong { display: block; margin-top: 6px; line-height: 1.45; }
+    .summary-line, .summary-total { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; }
+    .summary-line { border-bottom: 1px solid #ffffff20; color: #d7d8f0; font-size: .88rem; }
+    .summary-line strong { color: #fff; text-align: right; }
+    .summary-total { align-items: center; margin-top: 8px; color: #d7d8f0; }
+    .summary-total strong { color: #ffd166; font-size: 1.65rem; }
+    .summary-note { margin: 12px 0 0; color: #bfc0e1; font-size: .76rem; }
+    .toast { position: fixed; right: 20px; bottom: 20px; max-width: min(360px, calc(100% - 40px)); padding: 13px 17px; border-radius: 11px; background: #191b3e; color: #fff; box-shadow: 0 12px 35px #10112b40; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .2s, transform .2s; }
+    .toast.is-visible { opacity: 1; transform: translateY(0); }
+    @media (max-width: 680px) {
+      body { padding: 30px 14px; }
+      .booking-grid { grid-template-columns: 1fr; }
+      .booking-form, .summary-card { padding: 22px; }
+    }
+  </style>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <span class="eyebrow">Matchday starts here</span>
+    <h1>Book your IPL tickets</h1>
+    <p class="intro">Choose a match, stand category, and ticket quantity. Your estimated total updates as you make each selection.</p>
+
+    <div class="booking-grid">
+      <section class="booking-form" aria-labelledby="form-heading">
+        <h2 id="form-heading">Choose your matchday</h2>
+        <p class="card-copy">Select your preferences to preview the booking summary.</p>
+        <form id="booking-form">
+          <div class="fields">
+            <div>
+              <label for="match">Match</label>
+              <select id="match" name="match" required>
+                <option value="" selected disabled>Choose a match</option>
+                <option value="rcb-csk">Royal Challengers Bengaluru vs Chennai Super Kings</option>
+                <option value="mi-kkr">Mumbai Indians vs Kolkata Knight Riders</option>
+                <option value="srh-rr">Sunrisers Hyderabad vs Rajasthan Royals</option>
+                <option value="gt-dc">Gujarat Titans vs Delhi Capitals</option>
+                <option value="pbks-lsg">Punjab Kings vs Lucknow Super Giants</option>
+              </select>
+            </div>
+            <div>
+              <label for="stand">Stand category</label>
+              <select id="stand" name="stand" required>
+                <option value="" selected disabled>Choose a stand</option>
+                <option value="general">General</option>
+                <option value="premium">Premium</option>
+                <option value="vip">VIP</option>
+              </select>
+            </div>
+            <div>
+              <label for="quantity">Number of tickets</label>
+              <input id="quantity" name="quantity" type="number" min="1" max="10" step="1" value="1" inputmode="numeric" required>
+              <p class="hint">Choose between 1 and 10 tickets.</p>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <aside class="summary-card" aria-labelledby="summary-heading" aria-live="polite" aria-atomic="true">
+        <h2 id="summary-heading">Booking Summary</h2>
+        <p class="card-copy">Your selections and estimated ticket total</p>
+        <div class="selected-match">
+          <span class="label">Selected match</span>
+          <strong id="summary-match">Choose a match</strong>
+        </div>
+        <div class="summary-line"><span>Stand category</span><strong id="summary-stand">Not selected</strong></div>
+        <div class="summary-line"><span>Price per ticket</span><strong id="summary-price">—</strong></div>
+        <div class="summary-line"><span>Quantity</span><strong id="summary-quantity">1</strong></div>
+        <div class="summary-total"><span>Estimated total</span><strong id="summary-total">—</strong></div>
+        <p class="summary-note">Demo only. Prices are illustrative and no booking or payment is processed.</p>
+      </aside>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
